@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Taskmate — Manajemen Tugas Anda</title>
+  <style>
+    :root {
+      --ink: #222b36;
+      --muted: #89919b;
+      --line: #e8ebee;
+      --teal: #139c98;
+      --teal-dark: #087f7c;
+      --pink: #fff0ef;
+      --green: #22a477;
+      --red: #e56d70;
+      --page: #f6f8f9;
+      --shadow: 0 12px 32px rgba(29, 45, 56, .08);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .canvas { min-height: 100vh; padding: 0; overflow-x: auto; display:flex; justify-content:center; align-items:flex-start; }
+    .screens { width: min(100%, 1640px); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(15px, 2.2vw, 34px); align-items: start; }
+    .device { min-width: 0; aspect-ratio: 412 / 917; position: relative; overflow: hidden; background: #fff; }
+    .screen { height: 100%; padding: 6.1% 6.3% 4.3%; position: relative; display: flex; flex-direction: column; background: white; overflow: hidden; }
+    .status { height: 2.7%; flex: 0 0 2.7%; display:flex; align-items:flex-start; justify-content:space-between; padding: 0 1%; font-size: clamp(8px, .7vw, 11px); color: #27313a; font-weight: 650; }
+    .status-icons { display:flex; align-items:center; gap:4px; }
+    .signal { letter-spacing:-2px; font-size: 11px; }
+    .battery { width: 15px; height: 8px; border: 1px solid currentColor; border-radius: 2px; position: relative; }
+    .battery:before { content:""; position:absolute; inset:1px 3px 1px 1px; background:currentColor; border-radius:1px; }
+    .battery:after { content:""; position:absolute; right:-3px; top:2px; width:2px; height:3px; background:currentColor; }
+    .screen h1,.screen h2,.screen h3,.screen p { margin: 0; }
+    .screen-title { font-size: clamp(18px, 1.8vw, 25px); letter-spacing: -.65px; font-weight: 750; }
+    .subtle { color: var(--muted); }
+    .icon-button { border: 0; background: #f3f8f8; color: var(--teal-dark); width: 37px; height: 37px; border-radius: 50%; display:grid; place-items:center; }
+    .icon-button svg { width: 19px; height: 19px; }
+    .login { align-items: stretch; }
+    .login-brand { margin: 9% auto 0; display:flex; flex-direction:column; align-items:center; gap: 8px; }
+    .cap { width: 78px; height: 78px; display:grid; place-items:center; color:var(--teal); }
+    .cap svg { width: 72px; height: 72px; }
+    .login-brand h1 { font-size: clamp(24px, 2.25vw, 32px); letter-spacing:-1.2px; font-weight:800; }
+    .tagline { margin-top: 3px !important; font-size: clamp(10px, .93vw, 14px); color:var(--teal); font-weight:600; }
+    .form { margin-top: 10%; display:flex; flex-direction:column; gap: 16px; }
+    .field { display:flex; flex-direction:column; gap:8px; color:#48535e; font-weight:650; font-size: clamp(10px, .88vw, 13px); }
+    .control { height: 48px; border:1px solid #e2e7e9; border-radius:10px; padding: 0 14px; outline:0; background:#fff; color:var(--ink); font-size: clamp(10px, .87vw, 13px); }
+    .control:focus, textarea.control:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(19,156,152,.12); }
+    .primary,.secondary { min-height: 48px; border-radius:10px; border:0; font-weight:700; font-size:clamp(10px,.9vw,13px); }
+    .primary { background:var(--teal); color:#fff; box-shadow:0 5px 12px rgba(19,156,152,.18); }
+    .primary:hover { background:var(--teal-dark); }
+    .secondary { color:#38434d; background:#fff; border:1px solid #e1e6e8; display:flex; align-items:center; justify-content:center; gap:9px; }
+    .google-g { font-size:18px; font-weight:800; color:#4285f4; }
+    .login-links { text-align:center; color:#8a9299; font-size:clamp(9px,.8vw,12px); margin-top: 19px; }
+    .text-link { color:var(--teal-dark); text-decoration:none; font-weight:700; }
+    .link-button { border:0; background:transparent; padding:0; font-size:clamp(9px,.8vw,12px); }
+    .login-message { min-height:16px; text-align:center; color:var(--teal-dark); font-size:11px; }
+    .home { padding-top:6%; }
+    .app-header { display:flex; justify-content:space-between; align-items:center; margin: 3% 0 8%; }
+    .app-brand { font-size:clamp(18px,1.7vw,24px); font-weight:800; letter-spacing:-.7px; }
+    .avatar { width:39px; height:39px; border-radius:50%; display:grid; place-items:center; color:#915c55; background:#ffddd5; font-size:13px; font-weight:800; border:2px solid white; box-shadow:0 0 0 1px #f4d0ca; }
+    .greeting { padding: 6.5% 6%; border-radius:14px; background:var(--pink); margin-bottom:7%; }
+    .greeting h2 { font-size:clamp(16px,1.5vw,21px); font-weight:750; margin-bottom:7px; }
+    .greeting p { font-size:clamp(9px,.85vw,12px); color:#8d7777; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:8%; }
+    .stat { border:1px solid #e8ecee; border-radius:11px; min-height:76px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px; }
+    .stat strong { font-size:clamp(17px,1.5vw,22px); color:var(--teal-dark); }
+    .stat:nth-child(2) strong {color:#e49a59}
+    .stat:nth-child(3) strong {color:var(--green)}
+    .stat span { font-size:clamp(8px,.7vw,10px); color:#7d8790; text-align:center; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; }
+    .section-head h2 { font-size:clamp(14px,1.25vw,18px); font-weight:750; }
+    .task-list { display:flex; flex-direction:column; gap:10px; }
+    .task-card { display:flex; gap:10px; align-items:flex-start; padding:12px 11px; border:1px solid #e8ecee; border-radius:11px; background:#fff; }
+    .check { width:19px; height:19px; flex:0 0 19px; border-radius:50%; border:1.5px solid #e3a0a0; background:#fff; display:grid; place-items:center; color:white; margin-top:1px; padding:0; }
+    .task-card.done .check { background:var(--green); border-color:var(--green); }
+    .check svg { width:11px; height:11px; }
+    .task-copy { min-width:0; flex:1; }
+    .task-copy h3 { font-size:clamp(10px,.92vw,13px); font-weight:700; line-height:1.35; }
+    .task-copy p { margin-top:5px; font-size:clamp(8px,.72vw,10px); color:#8b949c; }
+    .task-card.done .task-copy h3 { color:#9ca4aa; text-decoration:line-through; }
+    .task-tag { font-size:8px; border-radius:99px; padding:4px 7px; background:#fff1ed; color:#d47b61; white-space:nowrap; }
+    .task-tag.low { background:#eef8f2; color:#39966b; }
+    .bottom-nav { margin-top:auto; padding:10px 0 1%; border-top:1px solid #edf0f1; display:grid; grid-template-columns:repeat(3,1fr); }
+    .nav-item { background:none; border:0; color:#a1a8ae; display:flex; flex-direction:column; gap:4px; align-items:center; font-size:clamp(8px,.73vw,10px); padding:4px; }
+    .nav-item svg { width:18px;height:18px; }
+    .nav-item.active { color:var(--teal); font-weight:700; }
+    .list-screen .app-header { margin-bottom:8%; }
+    .filters { display:flex; gap:7px; margin-bottom:7%; }
+    .filter { border:1px solid #e4e9eb; background:white; color:#7f8991; border-radius:99px; padding:8px 12px; font-size:clamp(8px,.72vw,10px); }
+    .filter.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+    .list-screen .task-list { gap:11px; }
+    .list-screen .task-card { padding:13px 11px; }
+    .empty { display:none; text-align:center; color:#929aa1; font-size:12px; padding:24px 0; }
+    .add-screen { padding-top:6%; }
+    .add-header { display:flex; align-items:center; gap:12px; margin:3% 0 8%; }
+    .back { border:0; background:#f3f8f8; color:var(--teal-dark); width:36px; height:36px; border-radius:50%; display:grid; place-items:center; }
+    .back svg {width:19px;height:19px}
+    .add-form { display:flex; flex-direction:column; gap:17px; }
+    .add-form textarea.control { height:92px; resize:vertical; padding-top:13px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .save { margin-top:4px; }
+    .spacer { flex:1; min-height:16px; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,15px); opacity:0; pointer-events:none; transition:.22s; color:white; background:#25313a; border-radius:9px; padding:11px 16px; font-size:13px; box-shadow:var(--shadow); z-index:30; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width: 1050px) { .screens { min-width:0; grid-template-columns:repeat(2,minmax(250px,1fr)); max-width:780px; gap:22px; } .canvas{padding:18px;} }
+    @media (max-width: 580px) { .topbar{padding:12px 16px;} .canvas{padding:16px 14px 30px;} .screens{grid-template-columns:1fr;max-width:412px;gap:18px;} .device{border-radius:13px;} .screen-title{font-size:22px;} .status{font-size:10px;} .login-brand h1{font-size:30px;} .tagline{font-size:13px!important;} .field,.control,.primary,.secondary{font-size:13px;} .greeting h2{font-size:20px;} .greeting p{font-size:12px;} .stat span{font-size:10px;} .stat strong{font-size:21px;} .section-head h2{font-size:17px;} .task-copy h3{font-size:13px;} .task-copy p{font-size:10px;} .filter{font-size:10px;} }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <section class="screens" aria-label="Empat layar Taskmate">
+      <article class="device" aria-label="Layar login">
+        <section class="screen login">
+          <div class="status"><span>9:41</span><span class="status-icons"><span class="signal">▂▄▆</span><span>⌁</span><span class="battery"></span></span></div>
+          <div class="login-brand">
+            <div class="cap" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><path d="m8 31 32-17 32 17-32 17L8 31Z" fill="#159c98"/><path d="M21 39v14c10 8 28 8 38 0V39" stroke="#159c98" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 31v20" stroke="#159c98" stroke-width="4" stroke-linecap="round"/></svg></div>
+            <h1>Taskmate</h1><p class="tagline">Manajemen Tugas Anda</p>
+          </div>
+          <form class="form" id="loginForm">
+            <label class="field">Email<input class="control" type="email" name="email" placeholder="Masukkan email Anda" required autocomplete="email"></label>
+            <label class="field">Password<input class="control" type="password" name="password" placeholder="Masukkan password" required autocomplete="current-password"></label>
+            <button class="primary" type="submit">LOGIN</button>
+            <button class="secondary" type="button" id="googleLogin"><span class="google-g">G</span> Login dengan Google</button>
+          </form>
+          <p class="login-links">Belum punya akun? <a class="text-link" href="#register" id="registerLink">Daftar Akun</a></p>
+          <p class="login-message" id="loginMessage" aria-live="polite"></p>
+          <div class="spacer"></div>
+        </section>
+      </article>
+
+      <article class="device" aria-label="Dashboard Taskmate">
+        <section class="screen home">
+          <div class="status"><span>9:41</span><span class="status-icons"><span class="signal">▂▄▆</span><span>⌁</span><span class="battery"></span></span></div>
+          <header class="app-header"><div class="app-brand">Taskmate</div><button class="avatar" aria-label="Profil Dimas">D</button></header>
+          <section class="greeting"><h2>Halo Dimas!</h2><p>Yuk, selesaikan tugasmu hari ini.</p></section>
+          <section class="stats" aria-label="Ringkasan tugas">
+            <div class="stat"><strong id="totalCount">2</strong><span>Total Tugas</span></div>
+            <div class="stat"><strong id="pendingCount">1</strong><span>Belum Selesai</span></div>
+            <div class="stat"><strong id="doneCount">1</strong><span>Selesai!</span></div>
+          </section>
+          <div class="section-head"><h2>Daftar Tugas</h2><button class="text-link link-button" data-go="tasks">Lihat semua</button></div>
+          <div class="task-list" id="homeTasks"></div>
+          <nav class="bottom-nav" aria-label="Navigasi utama">
+            <button class="nav-item active" data-go="home"><svg viewBox="0 0 24 24" fill="none"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Beranda</button>
+            <button class="nav-item" data-go="tasks"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tugas</button>
+            <button class="nav-item" data-go="add"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tambah</button>
+          </nav>
+        </section>
+      </article>
+
+      <article class="device" aria-label="Daftar semua tugas">
+        <section class="screen list-screen">
+          <div class="status"><span>9:41</span><span class="status-icons"><span class="signal">▂▄▆</span><span>⌁</span><span class="battery"></span></span></div>
+          <header class="app-header"><div><div class="app-brand">Daftar Tugas</div><p class="subtle" style="font-size:clamp(9px,.8vw,12px);margin-top:5px">Atur semua tugas Anda</p></div><button class="icon-button" data-go="add" aria-label="Tambah tugas"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+          <div class="filters" role="tablist" aria-label="Filter tugas">
+            <button class="filter active" data-filter="all" role="tab" aria-selected="true">Semua</button>
+            <button class="filter" data-filter="pending" role="tab" aria-selected="false">Belum Selesai</button>
+            <button class="filter" data-filter="done" role="tab" aria-selected="false">Selesai</button>
+          </div>
+          <div class="task-list" id="allTasks"></div><p class="empty" id="emptyState">Tidak ada tugas pada kategori ini.</p>
+          <div class="spacer"></div>
+          <nav class="bottom-nav" aria-label="Navigasi utama">
+            <button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Beranda</button>
+            <button class="nav-item active" data-go="tasks"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tugas</button>
+            <button class="nav-item" data-go="add"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tambah</button>
+          </nav>
+        </section>
+      </article>
+
+      <article class="device" aria-label="Form tambah tugas">
+        <section class="screen add-screen">
+          <div class="status"><span>9:41</span><span class="status-icons"><span class="signal">▂▄▆</span><span>⌁</span><span class="battery"></span></span></div>
+          <header class="add-header"><button class="back" data-go="tasks" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="screen-title">Tambah Tugas</h1></header>
+          <form class="add-form" id="taskForm">
+            <label class="field">Nama Tugas<input class="control" name="title" placeholder="Contoh: Kerjakan tugas kuliah" required maxlength="80"></label>
+            <label class="field">Deskripsi<textarea class="control" name="description" placeholder="Tambahkan detail tugas"></textarea></label>
+            <div class="row">
+              <label class="field">Tanggal<input class="control" name="date" type="date"></label>
+              <label class="field">Prioritas<select class="control" name="priority"><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi</option><option value="Rendah">Rendah</option></select></label>
+            </div>
+            <button class="primary save" type="submit">Simpan Tugas</button>
+          </form>
+          <div class="spacer"></div>
+          <nav class="bottom-nav" aria-label="Navigasi utama">
+            <button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Beranda</button>
+            <button class="nav-item" data-go="tasks"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tugas</button>
+            <button class="nav-item active" data-go="add"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tambah</button>
+          </nav>
+        </section>
+      </article>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const seedTasks = [
+      { id: 1, title: "Menyelesaikan tugas", description: "Tugas kuliah hari ini", date: "Hari ini", priority: "Tinggi", done: false },
+      { id: 2, title: "Membaca materi", description: "Lanjutkan materi pembelajaran", date: "Kemarin", priority: "Rendah", done: true }
+    ];
+    let tasks;
+    try { tasks = JSON.parse(localStorage.getItem("taskmate.tasks")) || seedTasks; } catch { tasks = seedTasks; }
+    let activeFilter = "all";
+    const esc = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    const checkIcon = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3.1 3.1L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function card(task) {
+      const tag = task.priority === "Rendah" ? "low" : "";
+      return `<article class="task-card ${task.done ? "done" : ""}" data-id="${task.id}">
+        <button class="check" data-toggle="${task.id}" aria-label="${task.done ? "Tandai belum selesai" : "Tandai selesai"}" aria-pressed="${task.done}">${task.done ? checkIcon : ""}</button>
+        <div class="task-copy"><h3>${esc(task.title)}</h3><p>${esc(task.description || task.date || "Tanpa deskripsi")}</p></div>
+        <span class="task-tag ${tag}">${esc(task.done ? "Selesai" : task.priority || "Sedang")}</span>
+      </article>`;
+    }
+    function persist() { localStorage.setItem("taskmate.tasks", JSON.stringify(tasks)); }
+    function render() {
+      const pending = tasks.filter(t => !t.done).length;
+      document.getElementById("totalCount").textContent = tasks.length;
+      document.getElementById("pendingCount").textContent = pending;
+      document.getElementById("doneCount").textContent = tasks.length - pending;
+      document.getElementById("homeTasks").innerHTML = tasks.slice(0, 2).map(card).join("") || '<p class="empty" style="display:block">Belum ada tugas.</p>';
+      const filtered = tasks.filter(t => activeFilter === "all" || (activeFilter === "done" ? t.done : !t.done));
+      document.getElementById("allTasks").innerHTML = filtered.map(card).join("");
+      document.getElementById("emptyState").style.display = filtered.length ? "none" : "block";
+    }
+    let toastTimer;
+    function toast(message) {
+      const el = document.getElementById("toast"); el.textContent = message; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    document.addEventListener("click", event => {
+      const toggle = event.target.closest("[data-toggle]");
+      if (toggle) {
+        const task = tasks.find(t => t.id === Number(toggle.dataset.toggle));
+        if (task) { task.done = !task.done; persist(); render(); toast(task.done ? "Tugas ditandai selesai" : "Tugas dikembalikan"); }
+      }
+      const go = event.target.closest("[data-go]");
+      if (go && ["home", "tasks", "add"].includes(go.dataset.go)) {
+        const target = { home: 2, tasks: 3, add: 4 }[go.dataset.go];
+        document.querySelector(`.device:nth-child(${target})`).scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      }
+      if (go && go.dataset.go === "add") document.querySelector('[name="title"]').focus({ preventScroll: true });
+    });
+    document.querySelectorAll(".filter").forEach(button => button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll(".filter").forEach(item => { const active = item === button; item.classList.toggle("active", active); item.setAttribute("aria-selected", String(active)); });
+      render();
+    }));
+    document.getElementById("taskForm").addEventListener("submit", event => {
+      event.preventDefault(); const form = new FormData(event.currentTarget);
+      tasks.unshift({ id: Date.now(), title: form.get("title").trim(), description: form.get("description").trim(), date: form.get("date") || "", priority: form.get("priority"), done: false });
+      persist(); render(); event.currentTarget.reset(); toast("Tugas berhasil disimpan");
+    });
+    document.getElementById("loginForm").addEventListener("submit", event => {
+      event.preventDefault(); document.getElementById("loginMessage").textContent = "Login berhasil. Selamat datang kembali!"; toast("Selamat datang di Taskmate");
+    });
+    document.getElementById("googleLogin").addEventListener("click", () => toast("Login Google siap dihubungkan"));
+    document.getElementById("registerLink").addEventListener("click", event => { event.preventDefault(); toast("Pendaftaran akun siap dihubungkan"); });
+    render();
+  </script>
+</body>
+</html>
