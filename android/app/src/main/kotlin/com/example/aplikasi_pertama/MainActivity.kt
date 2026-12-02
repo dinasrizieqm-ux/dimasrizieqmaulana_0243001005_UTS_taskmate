@@ -1,4 +1,4 @@
-package com.example.aplikasi_pertama
+package com.example.taskmate
 
 import io.flutter.embedding.android.FlutterActivity
 
